@@ -1,0 +1,22 @@
+name: Iris Flask CI
+on: [push]
+
+permissions:
+  contents: read
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Create virtual environment
+        run: python -m venv .venv
+      - name: Install dependencies
+        run: .venv/bin/python -m pip install -r requirements-dev.txt
+      - name: Lint Python code
+        run: .venv/bin/python -m ruff check .
+      - name: Run unit tests
+        run: .venv/bin/python -m pytest -q

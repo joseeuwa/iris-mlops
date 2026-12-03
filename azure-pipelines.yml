@@ -1,0 +1,55 @@
+trigger:
+  branches:
+    include:
+      - main
+pr: none
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  appName: REPLACE_WITH_APP_NAME
+  resourceGroup: iris-mlops-rg
+
+stages:
+  - stage: Build
+    displayName: Test and package
+    jobs:
+      - job: Test
+        steps:
+          - task: UsePythonVersion@0
+            inputs:
+              versionSpec: '3.12'
+          - script: |
+              set -eu
+              python -m venv .venv
+              .venv/bin/python -m pip install -r requirements-dev.txt
+            displayName: Create environment and install dependencies
+          - script: .venv/bin/python -m ruff check .
+            displayName: Lint Python code
+          - script: .venv/bin/python -m pytest -q
+            displayName: Run unit tests
+          - script: zip "$(Build.ArtifactStagingDirectory)/app.zip" app.py requirements.txt
+            displayName: Package Flask app
+          - publish: $(Build.ArtifactStagingDirectory)/app.zip
+            artifact: webapp
+
+  - stage: Deploy
+    displayName: Deploy to Azure App Service
+    dependsOn: Build
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    jobs:
+      - job: AzureAppService
+        steps:
+          - download: current
+            artifact: webapp
+          - task: AzureCLI@2
+            displayName: Deploy application ZIP
+            inputs:
+              azureSubscription: iris-mlops-arm
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: |
+                set -eu
+                az webapp deploy --name "$(appName)" --resource-group "$(resourceGroup)" \
+                  --src-path "$(Pipeline.Workspace)/webapp/app.zip" --type zip
