@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -eu
-app_url="${1:-https://REPLACE_WITH_DEFAULT_DOMAIN}"
+app_url="${1:-https://iris-mlops-joseeuwa-a9e3a4ejbsdrh3hc.swedencentral-01.azurewebsites.net}"
 if [[ "$app_url" == *REPLACE_WITH_DEFAULT_DOMAIN* ]]; then
   printf '%s\n' 'Pass your complete App Service HTTPS URL as the first argument.' >&2
   exit 2
