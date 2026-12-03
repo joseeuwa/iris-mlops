@@ -7,7 +7,7 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 app = Flask(__name__)
-APP_VERSION = "1.0"
+APP_VERSION = "1.1"
 iris = load_iris()
 model = make_pipeline(StandardScaler(), LogisticRegression(max_iter=500))
 model.fit(iris.data, iris.target)
